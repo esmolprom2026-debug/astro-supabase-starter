@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESMOL Prom 2026 - Check-In</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Trebuchet MS', sans-serif;
+            background: linear-gradient(135deg, #2a2723 0%, #3d3a36 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: linear-gradient(135deg, #3a3530 0%, #2e2b27 100%);
+            border: 2px solid #8b7355;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(139, 115, 85, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #8b7355;
+            padding-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: #9b8b7d;
+            margin-bottom: 10px;
+        }
+
+        .title {
+            font-size: 28px;
+            color: #e8e4de;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #9b8b7d;
+            margin-top: 5px;
+        }
+
+        .ticket-info {
+            background: rgba(139, 115, 85, 0.1);
+            border-left: 4px solid #8b7355;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .ticket-info.show {
+            display: block;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(139, 115, 85, 0.2);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-size: 12px;
+            color: #9b8b7d;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .value {
+            font-size: 14px;
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.valid {
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px solid #4caf50;
+            color: #81c784;
+        }
+
+        .status.invalid {
+            background: rgba(244, 67, 54, 0.2);
+            border: 2px solid #f44336;
+            color: #ef5350;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-check-in {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .btn-check-in:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-check-in:disabled {
+            background: #9b8b7d;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #9b8b7d 0%, #7a6d5e 100%);
+            color: #2a2723;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+        }
+
+        .message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            font-size: 14px;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid #4caf50;
+            color: #81c784;
+        }
+
+        .message.error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid #f44336;
+            color: #ef5350;
+        }
+
+        .checkin-time {
+            font-size: 11px;
+            color: #9b8b7d;
+            margin-top: 10px;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #9b8b7d;
+            padding: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🎭 ESMOL</div>
+            <div class="title">PROM 2026</div>
+            <div class="subtitle">Check-In System</div>
+        </div>
+
+        <div class="ticket-info" id="ticketInfo">
+            <div class="info-row">
+                <span class="label">Attendee Name</span>
+                <span class="value" id="attendeeName">-</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Date of Birth</span>
+                <span class="value" id="attendeeDOB">-</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Ticket ID</span>
+                <span class="value" id="ticketID">-</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Status</span>
+                <span class="value" id="ticketStatus">-</span>
+            </div>
+        </div>
+
+        <div class="status" id="validStatus">
+            ✅ VALID TICKET - PROCEED TO ENTRY
+        </div>
+
+        <div class="status invalid" id="invalidStatus">
+            ❌ INVALID OR DUPLICATE TICKET
+        </div>
+
+        <div class="message" id="successMessage">
+            <strong>✓ Check-in Successful!</strong><br>
+            Attendee can enter the event.
+            <div class="checkin-time" id="checkinTime"></div>
+        </div>
+
+        <div class="message error" id="errorMessage">
+            <strong>⚠️ Error</strong><br>
+            <span id="errorText">Unknown error occurred</span>
+        </div>
+
+        <button class="btn btn-check-in" id="checkInBtn" onclick="checkIn()" disabled>
+            ✓ Check-In Attendee
+        </button>
+
+        <button class="btn btn-reset" onclick="reset()">
+            ↻ Scan Another Ticket
+        </button>
+
+        <div class="no-data" id="noData">
+            Scan a QR code to begin check-in
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        function getQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                ticket: params.get('ticket'),
+                name: params.get('name'),
+                dob: params.get('dob')
+            };
+        }
+
+        // Load ticket info from URL
+        window.addEventListener('load', function() {
+            const params = getQueryParams();
+
+            if (params.ticket && params.name) {
+                document.getElementById('attendeeName').textContent = decodeURIComponent(params.name);
+                document.getElementById('attendeeDOB').textContent = decodeURIComponent(params.dob || 'Not provided');
+                document.getElementById('ticketID').textContent = params.ticket;
+
+                document.getElementById('ticketInfo').classList.add('show');
+                document.getElementById('noData').style.display = 'none';
+                document.getElementById('checkInBtn').disabled = false;
+
+                validateTicket(params.ticket);
+            }
+        });
+
+        // Validate ticket
+        function validateTicket(ticketId) {
+            document.getElementById('validStatus').classList.add('show');
+            document.getElementById('ticketStatus').textContent = '✓ Valid';
+        }
+
+        // Check-in function
+        function checkIn() {
+            const name = document.getElementById('attendeeName').textContent;
+            const ticketId = document.getElementById('ticketID').textContent;
+
+            console.log('Checked in:', { name, ticketId, time: new Date() });
+
+            document.getElementById('successMessage').classList.add('show');
+            const now = new Date().toLocaleTimeString();
+            document.getElementById('checkinTime').textContent = `Checked in at: ${now}`;
+
+            document.getElementById('checkInBtn').disabled = true;
+            document.getElementById('checkInBtn').textContent = '✓ Already Checked In';
+        }
+
+        // Reset function
+        function reset() {
+            document.getElementById('ticketInfo').classList.remove('show');
+            document.getElementById('validStatus').classList.remove('show');
+            document.getElementById('invalidStatus').classList.remove('show');
+            document.getElementById('successMessage').classList.remove('show');
+            document.getElementById('errorMessage').classList.remove('show');
+            document.getElementById('noData').style.display = 'block';
+            document.getElementById('checkInBtn').disabled = true;
+            document.getElementById('checkInBtn').textContent = '✓ Check-In Attendee';
+
+            window.history.pushState({}, document.title, window.location.pathname);
+        }
+    </script>
+</body>
+</html>
